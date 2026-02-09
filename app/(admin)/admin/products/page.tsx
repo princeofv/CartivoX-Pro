@@ -222,7 +222,7 @@ export default function AdminProductsPage() {
 
       {/* Product Form Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl w-[95vw] !max-h-[95vh] !p-0 flex flex-col overflow-hidden">
+        <DialogContent className="max-w-2xl w-[95vw] max-h-[95vh] p-0 flex flex-col overflow-hidden animate">
           <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
             <DialogTitle>{editingProduct ? "Edit Product" : "New Product"}</DialogTitle>
           </DialogHeader>

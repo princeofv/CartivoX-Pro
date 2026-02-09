@@ -16,7 +16,11 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "**.imgix.net",
+        hostname: "imgix.net",
+      },
+      {
+        protocol: "https",
+        hostname: "*.imgix.net",
       },
       {
         protocol: "https",

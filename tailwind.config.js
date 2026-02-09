@@ -96,6 +96,38 @@ module.exports = {
           from: { opacity: "0", transform: "scale(0.95)" },
           to: { opacity: "1", transform: "scale(1)" },
         },
+        "zoom-in-95": {
+          from: { opacity: "0", transform: "scale(0.95)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "zoom-out-95": {
+          from: { opacity: "1", transform: "scale(1)" },
+          to: { opacity: "0", transform: "scale(0.95)" },
+        },
+        "slide-in-from-left-1/2": {
+          from: { transform: "translateX(-50%) scale(0.95)" },
+          to: { transform: "translateX(-50%) scale(1)" },
+        },
+        "slide-in-from-top-[48%]": {
+          from: { transform: "translateY(48%) scale(0.95)" },
+          to: { transform: "translateY(-50%) scale(1)" },
+        },
+        "slide-out-to-left-1/2": {
+          from: { transform: "translateX(-50%) scale(1)" },
+          to: { transform: "translateX(-50%) scale(0.95)" },
+        },
+        "slide-out-to-top-[48%]": {
+          from: { transform: "translateY(-50%) scale(1)" },
+          to: { transform: "translateY(48%) scale(0.95)" },
+        },
+        "animate-in": {
+          from: { opacity: "0", transform: "scale(0.95) translateY(20px)" },
+          to: { opacity: "1", transform: "scale(1) translateY(0)" },
+        },
+        "animate-out": {
+          from: { opacity: "1", transform: "scale(1) translateY(0)" },
+          to: { opacity: "0", transform: "scale(0.95) translateY(20px)" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
@@ -113,6 +145,14 @@ module.exports = {
         "fade-in": "fade-in 0.3s ease-out",
         "fade-out": "fade-out 0.3s ease-out",
         "scale-in": "scale-in 0.3s ease-out",
+        "zoom-in-95": "zoom-in-95 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        "zoom-out-95": "zoom-out-95 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-in-from-left-1/2": "slide-in-from-left-1/2 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-in-from-top-[48%]": "slide-in-from-top-[48%] 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-out-to-left-1/2": "slide-out-to-left-1/2 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-out-to-top-[48%]": "slide-out-to-top-[48%] 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        "animate-in": "animate-in 0.5s ease-out forwards",
+        "animate-out": "animate-out 0.5s ease-out forwards",
         float: "float 3s ease-in-out infinite",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
       },
