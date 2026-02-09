@@ -222,63 +222,65 @@ export default function AdminProductsPage() {
 
       {/* Product Form Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl w-[95vw] !max-h-[95vh] !p-0 flex flex-col overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
             <DialogTitle>{editingProduct ? "Edit Product" : "New Product"}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit((data) => saveMutation.mutate(data))} className="space-y-4">
-            <div>
-              <Label>Name</Label>
-              <Input {...register("name")} error={errors.name?.message} />
-            </div>
-            <div>
-              <Label>Description</Label>
-              <Textarea {...register("description")} rows={3} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit((data) => saveMutation.mutate(data))} className="flex flex-col flex-1 overflow-hidden">
+            <div className="overflow-y-auto px-6 py-4 space-y-4">
               <div>
-                <Label>Price</Label>
-                <Input type="number" step="0.01" {...register("price", { valueAsNumber: true })} error={errors.price?.message} />
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" {...register("name")} error={errors.name?.message} />
               </div>
               <div>
-                <Label>Compare At Price</Label>
-                <Input type="number" step="0.01" {...register("compareAtPrice", { valueAsNumber: true })} />
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" {...register("description")} rows={3} />
               </div>
-            </div>
-            <div>
-              <Label>Image URL</Label>
-              <Input {...register("image")} />
-            </div>
-            <div>
-              <Label>Additional Images (comma-separated URLs)</Label>
-              <Input {...register("images")} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Category</Label>
-                <select {...register("categoryId")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                  <option value="">Select Category</option>
-                  {(categoriesData?.data || []).map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="price">Price</Label>
+                  <Input id="price" type="number" step="0.01" {...register("price", { valueAsNumber: true })} error={errors.price?.message} />
+                </div>
+                <div>
+                  <Label htmlFor="compareAtPrice">Compare At Price</Label>
+                  <Input id="compareAtPrice" type="number" step="0.01" {...register("compareAtPrice", { valueAsNumber: true })} />
+                </div>
               </div>
               <div>
-                <Label>Stock</Label>
-                <Input type="number" {...register("stock", { valueAsNumber: true })} error={errors.stock?.message} />
+                <Label htmlFor="image">Image URL</Label>
+                <Input id="image" {...register("image")} />
+              </div>
+              <div>
+                <Label htmlFor="images">Additional Images (comma-separated URLs)</Label>
+                <Input id="images" {...register("images")} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="category">Category</Label>
+                  <select id="category" {...register("categoryId")} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                    <option value="">Select Category</option>
+                    {(categoriesData?.data || []).map((cat) => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="stock">Stock</Label>
+                  <Input id="stock" type="number" {...register("stock", { valueAsNumber: true })} error={errors.stock?.message} />
+                </div>
+              </div>
+              <div className="flex gap-6">
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" {...register("isFeatured")} className="rounded" />
+                  Featured
+                </label>
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" {...register("isArchived")} className="rounded" />
+                  Archived
+                </label>
               </div>
             </div>
-            <div className="flex gap-6">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...register("isFeatured")} className="rounded" />
-                Featured
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...register("isArchived")} className="rounded" />
-                Archived
-              </label>
-            </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 px-6 py-4 border-t bg-muted/50 flex-shrink-0">
               <Button type="submit" loading={saveMutation.isPending}>
                 {editingProduct ? "Update" : "Create"}
               </Button>
