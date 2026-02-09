@@ -34,6 +34,9 @@ export const productSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
   price: z.coerce.number().positive("Price must be positive"),
   compareAt: z.coerce.number().optional().nullable(),
+  image: z.string()
+    .min(1, "Image URL is required")
+    .regex(/^https?:\/\/images\.unsplash\.com\//, "Only images.unsplash.com URLs are allowed"),
   images: z.string().min(1, "At least one image URL is required"),
   categoryId: z.string().min(1, "Category is required"),
   stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
