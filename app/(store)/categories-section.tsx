@@ -23,10 +23,10 @@ export async function CategoriesSection() {
           <ScrollReveal key={category.id} delay={index * 0.05}>
             <Link
               href={`/products?category=${category.slug}`}
-              className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+              className="group relative flex flex-col rounded-xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
             >
               {category.image && (
-                <div className="relative mb-4 h-32 w-full overflow-hidden rounded-lg">
+                <div className="relative h-48 w-full overflow-hidden">
                   <Image
                     src={category.image}
                     alt={category.name}
@@ -36,10 +36,12 @@ export async function CategoriesSection() {
                   />
                 </div>
               )}
-              <h3 className="font-semibold">{category.name}</h3>
-              <p className="text-sm text-muted-foreground">
-                {category._count.products} products
-              </p>
+              <div className="p-4 flex-1">
+                <h3 className="font-semibold text-base mb-1">{category.name}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {category._count.products} products
+                </p>
+              </div>
             </Link>
           </ScrollReveal>
         ))}

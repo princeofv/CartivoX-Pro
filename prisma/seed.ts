@@ -54,56 +54,74 @@ async function main() {
   const categories = await Promise.all([
     prisma.category.upsert({
       where: { slug: "electronics" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400",
+      },
       create: {
         name: "Electronics",
         slug: "electronics",
         description: "Latest gadgets and electronic devices",
+        image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400",
       },
     }),
     prisma.category.upsert({
       where: { slug: "fashion" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=400",
+      },
       create: {
         name: "Fashion",
         slug: "fashion",
         description: "Trendy clothing and accessories",
+        image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=400",
       },
     }),
     prisma.category.upsert({
       where: { slug: "home-living" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=400",
+      },
       create: {
         name: "Home & Living",
         slug: "home-living",
         description: "Beautiful home decor and essentials",
+        image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=400",
       },
     }),
     prisma.category.upsert({
       where: { slug: "sports" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400",
+      },
       create: {
         name: "Sports",
         slug: "sports",
         description: "Sports equipment and activewear",
+        image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400",
       },
     }),
     prisma.category.upsert({
       where: { slug: "books" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400",
+      },
       create: {
         name: "Books",
         slug: "books",
         description: "Best sellers and new releases",
+        image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400",
       },
     }),
     prisma.category.upsert({
       where: { slug: "beauty" },
-      update: {},
+      update: {
+        image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400",
+      },
       create: {
         name: "Beauty",
         slug: "beauty",
         description: "Skincare, makeup and personal care",
+        image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400",
       },
     }),
   ]);
