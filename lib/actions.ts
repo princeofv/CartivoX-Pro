@@ -14,14 +14,17 @@ export async function createProduct(formData: FormData) {
   const name = formData.get("name") as string;
   const description = formData.get("description") as string;
   const price = parseFloat(formData.get("price") as string);
-  const compareAtPrice = formData.get("compareAtPrice")
-    ? parseFloat(formData.get("compareAtPrice") as string)
+  const compareAt = formData.get("compareAt")
+    ? parseFloat(formData.get("compareAt") as string)
     : null;
-  const image = (formData.get("image") as string) || null;
-  const categoryId = (formData.get("categoryId") as string) || null;
+  const image = (formData.get("image") as string) || "";
+  const categoryId = formData.get("categoryId") as string;
   const stock = parseInt(formData.get("stock") as string) || 0;
+  const sku = (formData.get("sku") as string) || `SKU-${Date.now()}`;
   const isFeatured = formData.get("isFeatured") === "true";
-  const isArchived = formData.get("isArchived") === "true";
+  const isActive = formData.get("isActive") !== "false";
+
+  if (!categoryId) throw new Error("Category is required");
 
   await prisma.product.create({
     data: {
@@ -29,13 +32,13 @@ export async function createProduct(formData: FormData) {
       slug: slugify(name),
       description: description || "",
       price,
-      compareAtPrice,
-      image,
-      images: [],
+      compareAt,
+      images: JSON.stringify(image ? [image] : []),
       categoryId,
       stock,
+      sku,
       isFeatured,
-      isArchived,
+      isActive,
     },
   });
 
@@ -48,23 +51,31 @@ export async function updateProduct(id: string, formData: FormData) {
   if (!user) throw new Error("Forbidden");
 
   const name = formData.get("name") as string;
+  const image = (formData.get("image") as string) || "";
+  const categoryIdValue = formData.get("categoryId") as string;
+
+  const updateData: any = {
+    name,
+    slug: slugify(name),
+    description: (formData.get("description") as string) || "",
+    price: parseFloat(formData.get("price") as string),
+    compareAt: formData.get("compareAt")
+      ? parseFloat(formData.get("compareAt") as string)
+      : null,
+    images: JSON.stringify(image ? [image] : []),
+    stock: parseInt(formData.get("stock") as string) || 0,
+    sku: (formData.get("sku") as string) || undefined,
+    isFeatured: formData.get("isFeatured") === "true",
+    isActive: formData.get("isActive") !== "false",
+  };
+
+  if (categoryIdValue) {
+    updateData.categoryId = categoryIdValue;
+  }
 
   await prisma.product.update({
     where: { id },
-    data: {
-      name,
-      slug: slugify(name),
-      description: (formData.get("description") as string) || "",
-      price: parseFloat(formData.get("price") as string),
-      compareAtPrice: formData.get("compareAtPrice")
-        ? parseFloat(formData.get("compareAtPrice") as string)
-        : null,
-      image: (formData.get("image") as string) || null,
-      categoryId: (formData.get("categoryId") as string) || null,
-      stock: parseInt(formData.get("stock") as string) || 0,
-      isFeatured: formData.get("isFeatured") === "true",
-      isArchived: formData.get("isArchived") === "true",
-    },
+    data: updateData,
   });
 
   revalidatePath("/admin/products");
@@ -142,8 +153,8 @@ export async function createCoupon(data: {
   code: string;
   discountType: string;
   discountValue: number;
-  minPurchase?: number;
-  maxUses?: number;
+  minOrderValue?: number;
+  usageLimit?: number;
   expiresAt?: string;
 }) {
   const user = await requireAdmin();
@@ -154,8 +165,8 @@ export async function createCoupon(data: {
       code: data.code.toUpperCase(),
       discountType: data.discountType,
       discountValue: data.discountValue,
-      minPurchase: data.minPurchase || 0,
-      maxUses: data.maxUses || 0,
+      minOrderValue: data.minOrderValue || 0,
+      usageLimit: data.usageLimit || null,
       expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
     },
   });
@@ -169,8 +180,8 @@ export async function updateCoupon(
     code?: string;
     discountType?: string;
     discountValue?: number;
-    minPurchase?: number;
-    maxUses?: number;
+    minOrderValue?: number;
+    usageLimit?: number;
     isActive?: boolean;
     expiresAt?: string | null;
   }
@@ -183,8 +194,8 @@ export async function updateCoupon(
   if (data.discountType) updateData.discountType = data.discountType;
   if (data.discountValue !== undefined)
     updateData.discountValue = data.discountValue;
-  if (data.minPurchase !== undefined) updateData.minPurchase = data.minPurchase;
-  if (data.maxUses !== undefined) updateData.maxUses = data.maxUses;
+  if (data.minOrderValue !== undefined) updateData.minOrderValue = data.minOrderValue;
+  if (data.usageLimit !== undefined) updateData.usageLimit = data.usageLimit;
   if (data.isActive !== undefined) updateData.isActive = data.isActive;
   if (data.expiresAt !== undefined)
     updateData.expiresAt = data.expiresAt ? new Date(data.expiresAt) : null;

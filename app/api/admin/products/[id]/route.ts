@@ -22,17 +22,28 @@ export async function PATCH(request: NextRequest, { params }: Props) {
     }
     if (body.description !== undefined) data.description = body.description;
     if (body.price !== undefined) data.price = parseFloat(body.price);
-    if (body.compareAtPrice !== undefined) data.compareAtPrice = body.compareAtPrice ? parseFloat(body.compareAtPrice) : null;
-    if (body.image !== undefined) data.image = body.image || null;
-    if (body.images !== undefined) {
-      data.images = typeof body.images === "string"
-        ? body.images.split(",").map((s: string) => s.trim()).filter(Boolean)
-        : body.images;
+    if (body.compareAt !== undefined) data.compareAt = body.compareAt ? parseFloat(body.compareAt) : null;
+    
+    // Handle image and images fields
+    if (body.image !== undefined || body.images !== undefined) {
+      const imageArray: string[] = [];
+      if (body.image) imageArray.push(body.image);
+      if (body.images) {
+        const additionalImages = typeof body.images === "string"
+          ? body.images.split(",").map((s: string) => s.trim()).filter(Boolean)
+          : body.images;
+        imageArray.push(...additionalImages);
+      }
+      if (imageArray.length > 0) {
+        data.images = JSON.stringify([...new Set(imageArray)]);
+      }
     }
+    
     if (body.categoryId !== undefined) data.categoryId = body.categoryId || null;
     if (body.stock !== undefined) data.stock = parseInt(body.stock);
+    if (body.sku !== undefined) data.sku = body.sku;
     if (body.isFeatured !== undefined) data.isFeatured = Boolean(body.isFeatured);
-    if (body.isArchived !== undefined) data.isArchived = Boolean(body.isArchived);
+    if (body.isActive !== undefined) data.isActive = Boolean(body.isActive);
 
     const product = await prisma.product.update({ where: { id }, data });
     return apiResponse(product);

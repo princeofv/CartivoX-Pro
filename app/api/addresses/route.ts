@@ -10,7 +10,6 @@ export async function GET() {
 
     const addresses = await prisma.address.findMany({
       where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
     });
 
     return apiResponse(addresses);

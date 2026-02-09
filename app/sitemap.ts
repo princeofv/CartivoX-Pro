@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Product pages
   const products = await prisma.product.findMany({
-    where: { isArchived: false },
+    where: { isActive: true },
     select: { slug: true, updatedAt: true },
   });
 

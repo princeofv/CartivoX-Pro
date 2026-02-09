@@ -11,19 +11,29 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const slug = slugify(body.name);
 
+    // Combine image and images into a single array
+    const imageArray: string[] = [];
+    if (body.image) imageArray.push(body.image);
+    if (body.images) {
+      const additionalImages = typeof body.images === "string" 
+        ? body.images.split(",").map((s: string) => s.trim()).filter(Boolean)
+        : body.images;
+      imageArray.push(...additionalImages);
+    }
+
     const product = await prisma.product.create({
       data: {
         name: body.name,
         slug,
         description: body.description || "",
         price: parseFloat(body.price),
-        compareAtPrice: body.compareAtPrice ? parseFloat(body.compareAtPrice) : null,
-        image: body.image || null,
-        images: body.images ? (typeof body.images === "string" ? body.images.split(",").map((s: string) => s.trim()).filter(Boolean) : body.images) : [],
+        compareAt: body.compareAt ? parseFloat(body.compareAt) : null,
+        images: JSON.stringify([...new Set(imageArray)]), // Remove duplicates and stringify
         categoryId: body.categoryId || null,
         stock: parseInt(body.stock) || 0,
+        sku: body.sku || `SKU-${Date.now()}`,
         isFeatured: Boolean(body.isFeatured),
-        isArchived: Boolean(body.isArchived),
+        isActive: Boolean(body.isActive ?? true),
       },
     });
 

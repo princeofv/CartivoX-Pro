@@ -19,8 +19,8 @@ export async function PATCH(request: NextRequest, { params }: Props) {
     if (body.code) data.code = body.code.toUpperCase();
     if (body.discountType) data.discountType = body.discountType;
     if (body.discountValue !== undefined) data.discountValue = parseFloat(body.discountValue);
-    if (body.minPurchase !== undefined) data.minPurchase = parseFloat(body.minPurchase);
-    if (body.maxUses !== undefined) data.maxUses = parseInt(body.maxUses);
+    if (body.minOrderValue !== undefined) data.minOrderValue = parseFloat(body.minOrderValue);
+    if (body.usageLimit !== undefined) data.usageLimit = body.usageLimit ? parseInt(body.usageLimit) : null;
     if (body.expiresAt !== undefined) data.expiresAt = body.expiresAt ? new Date(body.expiresAt) : null;
     if (body.isActive !== undefined) data.isActive = Boolean(body.isActive);
 

@@ -6,12 +6,24 @@ import { ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/animations";
 
 export async function FeaturedProducts() {
-  const products = await prisma.product.findMany({
+  const productsData = await prisma.product.findMany({
     where: { isActive: true, isFeatured: true },
     take: 8,
     orderBy: { createdAt: "desc" },
     include: { category: true },
   });
+
+  // Serialize dates for client components
+  const products = productsData.map(product => ({
+    ...product,
+    createdAt: product.createdAt.toISOString(),
+    updatedAt: product.updatedAt.toISOString(),
+    category: product.category ? {
+      ...product.category,
+      createdAt: product.category.createdAt.toISOString(),
+      updatedAt: product.category.updatedAt.toISOString(),
+    } : undefined,
+  }));
 
   if (products.length === 0) return null;
 

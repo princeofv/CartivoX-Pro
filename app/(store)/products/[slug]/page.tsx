@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
     ? calculateDiscountPercent(product.price, product.compareAt)
     : 0;
 
-  const relatedProducts = await prisma.product.findMany({
+  const relatedProductsData = await prisma.product.findMany({
     where: {
       categoryId: product.categoryId,
       id: { not: product.id },
@@ -53,6 +53,18 @@ export default async function ProductPage({ params }: Props) {
     take: 4,
     include: { category: true },
   });
+
+  // Serialize dates for client components
+  const relatedProducts = relatedProductsData.map(p => ({
+    ...p,
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+    category: p.category ? {
+      ...p.category,
+      createdAt: p.category.createdAt.toISOString(),
+      updatedAt: p.category.updatedAt.toISOString(),
+    } : undefined,
+  }));
 
   return (
     <div className="container-fluid py-8">

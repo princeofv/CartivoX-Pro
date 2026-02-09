@@ -30,13 +30,12 @@ export async function POST(request: NextRequest) {
         status: "CONFIRMED",
         paymentStatus: "PAID",
         razorpayPaymentId: razorpay_payment_id,
-        razorpaySignature: razorpay_signature,
       },
     });
 
-    if (order.couponCode) {
+    if (order.couponId) {
       await prisma.coupon.update({
-        where: { code: order.couponCode },
+        where: { id: order.couponId },
         data: { usedCount: { increment: 1 } },
       });
     }

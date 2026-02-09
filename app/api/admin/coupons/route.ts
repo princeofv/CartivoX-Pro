@@ -30,8 +30,8 @@ export async function POST(request: NextRequest) {
         code: body.code.toUpperCase(),
         discountType: body.discountType,
         discountValue: parseFloat(body.discountValue),
-        minPurchase: parseFloat(body.minPurchase) || 0,
-        maxUses: parseInt(body.maxUses) || 0,
+        minOrderValue: parseFloat(body.minOrderValue) || 0,
+        usageLimit: parseInt(body.usageLimit) || null,
         expiresAt: body.expiresAt ? new Date(body.expiresAt) : null,
       },
     });

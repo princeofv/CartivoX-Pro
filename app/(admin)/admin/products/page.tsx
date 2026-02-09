@@ -97,30 +97,32 @@ export default function AdminProductsPage() {
       name: "",
       description: "",
       price: 0,
-      compareAtPrice: 0,
+      compareAt: 0,
       image: "",
       images: "",
       categoryId: "",
       stock: 0,
       isFeatured: false,
-      isArchived: false,
+      isActive: true,
     });
     setOpen(true);
   };
 
   const openEdit = (product: Product) => {
     setEditingProduct(product);
+    const imageArray = typeof product.images === 'string' ? JSON.parse(product.images) : product.images;
+    const firstImage = Array.isArray(imageArray) ? imageArray[0] || "" : "";
     reset({
       name: product.name,
       description: product.description,
       price: product.price,
-      compareAtPrice: product.compareAtPrice || 0,
-      image: product.image || "",
-      images: (product.images as string[])?.join(", ") || "",
+      compareAt: product.compareAt || 0,
+      image: firstImage,
+      images: Array.isArray(imageArray) ? imageArray.join(", ") : "",
       categoryId: product.categoryId || "",
       stock: product.stock,
       isFeatured: product.isFeatured,
-      isArchived: product.isArchived,
+      isActive: product.isActive,
     });
     setOpen(true);
   };
@@ -162,14 +164,17 @@ export default function AdminProductsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {products.map((product) => (
+                {products.map((product) => {
+                  const imageArray = typeof product.images === 'string' ? JSON.parse(product.images) : product.images;
+                  const firstImage = Array.isArray(imageArray) && imageArray.length > 0 ? imageArray[0] : null;
+                  return (
                   <tr key={product.id} className="hover:bg-muted/50">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="relative h-10 w-10 overflow-hidden rounded bg-muted">
-                          {product.image && (
+                          {firstImage && (
                             <Image
-                              src={product.image}
+                              src={firstImage}
                               alt={product.name}
                               fill
                               className="object-cover"
@@ -192,7 +197,7 @@ export default function AdminProductsPage() {
                     <td className="p-4">
                       <div className="flex gap-1">
                         {product.isFeatured && <Badge variant="secondary">Featured</Badge>}
-                        {product.isArchived && <Badge variant="destructive">Archived</Badge>}
+                        {!product.isActive && <Badge variant="destructive">Inactive</Badge>}
                       </div>
                     </td>
                     <td className="p-4 text-right">
@@ -213,7 +218,8 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -242,8 +248,8 @@ export default function AdminProductsPage() {
                   <Input id="price" type="number" step="0.01" {...register("price", { valueAsNumber: true })} error={errors.price?.message} />
                 </div>
                 <div>
-                  <Label htmlFor="compareAtPrice">Compare At Price</Label>
-                  <Input id="compareAtPrice" type="number" step="0.01" {...register("compareAtPrice", { valueAsNumber: true })} />
+                  <Label htmlFor="compareAt">Compare At Price</Label>
+                  <Input id="compareAt" type="number" step="0.01" {...register("compareAt", { valueAsNumber: true })} />
                 </div>
               </div>
               <div>
@@ -275,8 +281,8 @@ export default function AdminProductsPage() {
                   Featured
                 </label>
                 <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" {...register("isArchived")} className="rounded" />
-                  Archived
+                  <input type="checkbox" {...register("isActive")} className="rounded" />
+                  Active
                 </label>
               </div>
             </div>

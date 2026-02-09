@@ -41,22 +41,29 @@ export async function POST(request: NextRequest) {
       if (product.stock < item.quantity) {
         return apiError(`Insufficient stock for ${product.name}`, 400);
       }
+      
+      // Extract first image from images JSON string
+      const imageArray = typeof product.images === 'string' ? JSON.parse(product.images) : product.images;
+      const firstImage = Array.isArray(imageArray) && imageArray.length > 0 ? imageArray[0] : null;
+      
       subtotal += product.price * item.quantity;
       orderItems.push({
         productId: product.id,
         name: product.name,
         price: product.price,
         quantity: item.quantity,
-        image: product.image,
+        image: firstImage,
       });
     }
 
     let discount = 0;
+    let couponId: string | null = null;
     if (couponCode) {
       const coupon = await prisma.coupon.findUnique({
         where: { code: couponCode.toUpperCase() },
       });
-      if (coupon && coupon.isActive && coupon.minPurchase <= subtotal) {
+      if (coupon && coupon.isActive && coupon.minOrderValue <= subtotal) {
+        couponId = coupon.id;
         discount = coupon.discountType === "PERCENTAGE"
           ? (subtotal * coupon.discountValue) / 100
           : coupon.discountValue;
@@ -67,8 +74,8 @@ export async function POST(request: NextRequest) {
     const tax = Math.round((subtotal - discount) * 0.18 * 100) / 100;
     const total = Math.round((subtotal - discount + shipping + tax) * 100) / 100;
 
-    const razorpayOrder = await createRazorpayOrder(Math.round(total * 100));
     const orderNumber = generateOrderNumber();
+    const razorpayOrder = await createRazorpayOrder(total, "INR", orderNumber);
 
     const order = await prisma.order.create({
       data: {
@@ -80,7 +87,7 @@ export async function POST(request: NextRequest) {
         shipping,
         tax,
         total,
-        couponCode: couponCode?.toUpperCase() || null,
+        couponId,
         razorpayOrderId: razorpayOrder.id,
         items: { create: orderItems },
       },
