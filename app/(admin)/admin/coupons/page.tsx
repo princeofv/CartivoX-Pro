@@ -25,7 +25,7 @@ interface Coupon {
   code: string;
   discountType: string;
   discountValue: number;
-  minPurchase: number;
+  minOrderValue: number;
   maxUses: number;
   usedCount: number;
   isActive: boolean;
@@ -86,7 +86,7 @@ export default function AdminCouponsPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold">Coupons ({coupons.length})</h2>
-        <Button onClick={() => { setEditing(null); reset({ code: "", discountType: "PERCENTAGE", discountValue: 0, minPurchase: 0, maxUses: 0, expiresAt: "" }); setOpen(true); }}>
+        <Button onClick={() => { setEditing(null); reset({ code: "", discountType: "PERCENTAGE", discountValue: 0, minOrderValue: 0, maxUses: 0, expiresAt: "" }); setOpen(true); }}>
           <Plus className="mr-1 h-4 w-4" />
           Add Coupon
         </Button>
@@ -116,7 +116,7 @@ export default function AdminCouponsPage() {
                         ? `${coupon.discountValue}%`
                         : formatCurrency(coupon.discountValue)}
                     </td>
-                    <td className="p-4">{formatCurrency(coupon.minPurchase)}</td>
+                    <td className="p-4">{formatCurrency(coupon.minOrderValue)}</td>
                     <td className="p-4">{coupon.usedCount}/{coupon.maxUses || "∞"}</td>
                     <td className="p-4 text-muted-foreground">
                       {coupon.expiresAt ? formatDate(coupon.expiresAt) : "Never"}
@@ -128,7 +128,7 @@ export default function AdminCouponsPage() {
                     </td>
                     <td className="p-4 text-right">
                       <Button variant="ghost" size="icon" className="h-8 w-8"
-                        onClick={() => { setEditing(coupon); reset({ code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue, minPurchase: coupon.minPurchase, maxUses: coupon.maxUses, expiresAt: coupon.expiresAt || "" }); setOpen(true); }}>
+                        onClick={() => { setEditing(coupon); reset({ code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue, minOrderValue: coupon.minOrderValue, maxUses: coupon.maxUses, expiresAt: coupon.expiresAt || "" }); setOpen(true); }}>
                         <Pencil className="h-3 w-3" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive"
@@ -162,7 +162,7 @@ export default function AdminCouponsPage() {
               <div><Label>Discount Value</Label><Input type="number" step="0.01" {...register("discountValue", { valueAsNumber: true })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label>Min Purchase</Label><Input type="number" step="0.01" {...register("minPurchase", { valueAsNumber: true })} /></div>
+              <div><Label>Min Purchase</Label><Input type="number" step="0.01" {...register("minOrderValue", { valueAsNumber: true })} /></div>
               <div><Label>Max Uses (0 = unlimited)</Label><Input type="number" {...register("maxUses", { valueAsNumber: true })} /></div>
             </div>
             <div><Label>Expires At</Label><Input type="datetime-local" {...register("expiresAt")} /></div>
