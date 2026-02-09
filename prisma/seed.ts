@@ -117,7 +117,7 @@ async function main() {
       description: "Premium wireless headphones with active noise cancellation, 30-hour battery life, and crystal-clear audio. Features adaptive sound control and comfortable over-ear design perfect for music lovers and professionals alike.",
       price: 4999,
       compareAt: 7999,
-      images: "[\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600\"]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"]),
       categoryId: categories[0].id,
       stock: 50,
       sku: "WHNC-001",
@@ -131,7 +131,7 @@ async function main() {
       description: "Advanced smartwatch with health monitoring, GPS tracking, and 5-day battery life. Water-resistant with AMOLED display and customizable watch faces.",
       price: 12999,
       compareAt: 18999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"]),
       categoryId: categories[0].id,
       stock: 30,
       sku: "SWPM-002",
@@ -145,7 +145,7 @@ async function main() {
       description: "Ultra-soft organic cotton t-shirt with a relaxed fit. Sustainably sourced and ethically made. Available in multiple colors.",
       price: 899,
       compareAt: 1499,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600"]),
       categoryId: categories[1].id,
       stock: 200,
       sku: "OCT-003",
@@ -159,7 +159,7 @@ async function main() {
       description: "Handcrafted genuine leather jacket with a timeless design. Features YKK zippers, inner pockets, and a silk lining for ultimate comfort and style.",
       price: 8999,
       compareAt: 14999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600"]),
       categoryId: categories[1].id,
       stock: 15,
       sku: "PLJ-004",
@@ -173,7 +173,7 @@ async function main() {
       description: "Elegant LED desk lamp with touch controls and adjustable brightness. USB charging port and flexible gooseneck design.",
       price: 2499,
       compareAt: 3999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=600"]),
       categoryId: categories[2].id,
       stock: 75,
       sku: "MDL-005",
@@ -187,7 +187,7 @@ async function main() {
       description: "Set of 3 handmade ceramic plant pots in minimalist design. Includes drainage holes and bamboo trays. Perfect for succulents and herbs.",
       price: 1599,
       compareAt: 2499,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=600"]),
       categoryId: categories[2].id,
       stock: 60,
       sku: "CPPS-006",
@@ -201,7 +201,7 @@ async function main() {
       description: "Extra thick non-slip yoga mat with alignment lines. Made from eco-friendly TPE material. Includes carrying strap.",
       price: 1999,
       compareAt: 2999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600"]),
       categoryId: categories[3].id,
       stock: 100,
       sku: "YMP-007",
@@ -215,7 +215,7 @@ async function main() {
       description: "Lightweight running shoes with responsive cushioning and breathable mesh upper. Engineered for maximum performance and comfort.",
       price: 5499,
       compareAt: 8999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1465101046530-73398c7f28ca?w=600"]),
       categoryId: categories[3].id,
       stock: 45,
       sku: "RSUB-008",
@@ -229,7 +229,7 @@ async function main() {
       description: "A comprehensive guide to software engineering best practices. Covers design patterns, clean code principles, and system design.",
       price: 599,
       compareAt: 999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600"]),
       categoryId: categories[4].id,
       stock: 500,
       sku: "TAOP-009",
@@ -243,7 +243,7 @@ async function main() {
       description: "Brightening vitamin C serum with hyaluronic acid. Reduces dark spots and evens skin tone. Dermatologist tested and cruelty-free.",
       price: 799,
       compareAt: 1299,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1519864600265-abb23847ef2c?w=600"]),
       categoryId: categories[5].id,
       stock: 150,
       sku: "VCS-010",
@@ -257,7 +257,7 @@ async function main() {
       description: "Waterproof portable bluetooth speaker with 360° sound. 12-hour battery life and built-in microphone for hands-free calls.",
       price: 2999,
       compareAt: 4499,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=600"]),
       categoryId: categories[0].id,
       stock: 80,
       sku: "BSP-011",
@@ -271,7 +271,7 @@ async function main() {
       description: "Luxuriously soft linen throw blanket. Pre-washed for extra softness. Perfect for cozy evenings. Available in neutral tones.",
       price: 3499,
       compareAt: 4999,
-      images: "[]",
+      images: JSON.stringify(["https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=600"]),
       categoryId: categories[2].id,
       stock: 40,
       sku: "LTB-012",
@@ -284,7 +284,12 @@ async function main() {
   for (const product of products) {
     await prisma.product.upsert({
       where: { slug: product.slug },
-      update: {},
+      update: {
+        images: product.images,
+        price: product.price,
+        compareAt: product.compareAt,
+        stock: product.stock,
+      },
       create: product,
     });
   }
@@ -313,7 +318,6 @@ async function main() {
       discountType: "PERCENTAGE",
       discountValue: 25,
       minOrderValue: 2000,
-      usageLimit: 100,
       isActive: true,
       expiresAt: new Date("2025-09-30"),
     },
@@ -327,7 +331,6 @@ async function main() {
     });
   }
   console.log(`✅ ${coupons.length} coupons created`);
-
   console.log("\n🎉 Seeding complete!");
   console.log("\n📋 Demo Credentials:");
   console.log("   Admin:    admin@cartivox.com / admin123");

@@ -18,7 +18,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem, openCart } = useCartStore();
   const images = parseJSON<string[]>(product.images, []);
-  const mainImage = images[0] || "/placeholder.jpg";
+  const mainImage = images && images.length > 0 && images[0] ? images[0] : "/placeholder.jpg";
   const discountPercent = product.compareAt
     ? calculateDiscountPercent(product.price, product.compareAt)
     : 0;
