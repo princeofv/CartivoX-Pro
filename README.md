@@ -44,7 +44,7 @@ A premium, production-ready e-commerce web application built with Next.js 15, Ty
 ### 🔧 Technical
 - **Next.js 15 App Router** with Server Components & Server Actions
 - **TypeScript** with strict mode, no `any` types
-- **Prisma ORM** with SQLite (Turso-ready)
+- **Prisma ORM** with MongoDB Atlas
 - **JWT Authentication** with cookie-based sessions
 - **Razorpay Integration** with order creation, payment verification, and webhooks
 - **Zustand** for client state (cart, UI)
@@ -80,7 +80,7 @@ A premium, production-ready e-commerce web application built with Next.js 15, Ty
    ```
    Update `.env` with your values:
    ```env
-   DATABASE_URL="file:./dev.db"
+   DATABASE_URL="mongodb+srv://username:password@cluster.mongodb.net/cartivox?retryWrites=true&w=majority"
    JWT_SECRET="your-super-secret-jwt-key-min-32-chars"
    RAZORPAY_KEY_ID="your_razorpay_key_id"
    RAZORPAY_KEY_SECRET="your_razorpay_key_secret"
@@ -88,6 +88,7 @@ A premium, production-ready e-commerce web application built with Next.js 15, Ty
    NEXT_PUBLIC_RAZORPAY_KEY_ID="your_razorpay_key_id"
    NEXT_PUBLIC_APP_URL="http://localhost:3000"
    ```
+   > **Note:** Get your MongoDB connection string from [MongoDB Atlas](https://cloud.mongodb.com/)
 
 4. **Set up the database**
    ```bash
@@ -197,10 +198,11 @@ A premium, production-ready e-commerce web application built with Next.js 15, Ty
 4. Deploy
 
 ### Environment Variables for Production
-- Use a production database (Turso, PlanetScale, etc.)
+- Use a MongoDB Atlas production cluster
 - Set `NODE_ENV=production`
 - Use strong `JWT_SECRET` (32+ characters)
 - Configure Razorpay production keys
+- Whitelist Vercel's IP ranges in MongoDB Atlas Network Access
 
 ---
 
