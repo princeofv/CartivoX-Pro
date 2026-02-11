@@ -73,14 +73,25 @@ export async function createSession(user: {
   const cookieStore = await cookies();
   const isProduction = process.env.NODE_ENV === "production";
   
-  cookieStore.set(COOKIE_NAME, token, {
+  const cookieOptions: any = {
     httpOnly: true,
     secure: isProduction,
-    sameSite: "strict",
+    sameSite: "lax",
     maxAge: COOKIE_MAX_AGE,
     path: "/",
-    priority: "high",
-  });
+  };
+
+  // Set domain for production if APP_URL is available
+  if (isProduction && process.env.NEXT_PUBLIC_APP_URL) {
+    try {
+      const url = new URL(process.env.NEXT_PUBLIC_APP_URL);
+      cookieOptions.domain = url.hostname;
+    } catch (e) {
+      console.error("Invalid NEXT_PUBLIC_APP_URL", e);
+    }
+  }
+  
+  cookieStore.set(COOKIE_NAME, token, cookieOptions);
 }
 
 export async function getSession(): Promise<JWTPayload | null> {

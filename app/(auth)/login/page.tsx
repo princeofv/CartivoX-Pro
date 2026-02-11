@@ -35,6 +35,7 @@ function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(data),
       });
 
@@ -45,10 +46,27 @@ function LoginForm() {
         return;
       }
 
-      toast.success("Welcome back!");
-      router.push(redirect);
-      router.refresh();
-    } catch {
+      // Verify session is set before redirecting
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      const verifyRes = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
+
+      if (verifyRes.ok) {
+        toast.success("Welcome back!");
+        // Force a hard navigation for admin routes
+        if (redirect.startsWith("/admin")) {
+          window.location.href = redirect;
+        } else {
+          router.push(redirect);
+          router.refresh();
+        }
+      } else {
+        toast.error("Session verification failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
       toast.error("Something went wrong");
     } finally {
       setLoading(false);
