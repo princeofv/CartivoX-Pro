@@ -11,16 +11,11 @@ export async function GET(request: NextRequest) {
   const cookieStore = await cookies();
   const token = cookieStore.get("cartivox-session");
   
-  const debugInfo = {
+  const debugInfo: any = {
     environment: process.env.NODE_ENV,
     hasToken: !!token,
     tokenValue: token?.value ? `${token.value.substring(0, 20)}...` : null,
-    cookieAttributes: token ? {
-      httpOnly: token.httpOnly,
-      secure: token.secure,
-      sameSite: token.sameSite,
-      path: token.path,
-    } : null,
+    cookieName: token?.name || "cartivox-session",
     requestHeaders: {
       cookie: request.headers.get("cookie") ? "present" : "missing",
       origin: request.headers.get("origin"),
