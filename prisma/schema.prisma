@@ -1,19 +1,18 @@
 // Prisma schema for CartivoX Pro
-// Works with Turso (libSQL/SQLite edge database)
+// Works with MongoDB
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 // ── User ─────────────────────────────────────
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   email     String   @unique
   password  String
   name      String
@@ -26,14 +25,13 @@ model User {
   addresses Address[]
   orders    Order[]
 
-  @@index([email])
   @@index([role])
 }
 
 // ── Address ──────────────────────────────────
 model Address {
-  id        String  @id @default(cuid())
-  userId    String
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String  @db.ObjectId
   name      String
   phone     String
   street    String
@@ -51,7 +49,7 @@ model Address {
 
 // ── Category ─────────────────────────────────
 model Category {
-  id          String   @id @default(cuid())
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String   @unique
   slug        String   @unique
   description String?
@@ -63,20 +61,19 @@ model Category {
 
   products Product[]
 
-  @@index([slug])
   @@index([isActive])
 }
 
 // ── Product ──────────────────────────────────
 model Product {
-  id          String   @id @default(cuid())
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   slug        String   @unique
   description String
   price       Float
   compareAt   Float?   // Original price for showing discount
   images      String   // JSON array of image URLs
-  categoryId  String
+  categoryId  String   @db.ObjectId
   stock       Int      @default(0)
   sku         String   @unique
   rating      Float    @default(0)
@@ -92,7 +89,6 @@ model Product {
   category   Category    @relation(fields: [categoryId], references: [id])
   orderItems OrderItem[]
 
-  @@index([slug])
   @@index([categoryId])
   @@index([isActive])
   @@index([isFeatured])
@@ -101,10 +97,10 @@ model Product {
 
 // ── Order ────────────────────────────────────
 model Order {
-  id              String   @id @default(cuid())
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
   orderNumber     String   @unique
-  userId          String
-  addressId       String?
+  userId          String   @db.ObjectId
+  addressId       String?  @db.ObjectId
   status          String   @default("PENDING") // PENDING | CONFIRMED | PROCESSING | SHIPPED | DELIVERED | CANCELLED
   paymentStatus   String   @default("PENDING") // PENDING | PAID | FAILED | REFUNDED
   paymentMethod   String   @default("razorpay")
@@ -116,7 +112,7 @@ model Order {
   shipping        Float    @default(0)
   total           Float
   currency        String   @default("INR")
-  couponId        String?
+  couponId        String?  @db.ObjectId
   notes           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -127,17 +123,15 @@ model Order {
   items   OrderItem[]
 
   @@index([userId])
-  @@index([orderNumber])
   @@index([status])
   @@index([paymentStatus])
-  @@index([razorpayOrderId])
 }
 
 // ── OrderItem ────────────────────────────────
 model OrderItem {
-  id        String @id @default(cuid())
-  orderId   String
-  productId String
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  orderId   String @db.ObjectId
+  productId String @db.ObjectId
   name      String
   price     Float
   quantity  Int
@@ -152,7 +146,7 @@ model OrderItem {
 
 // ── Coupon ────────────────────────────────────
 model Coupon {
-  id            String   @id @default(cuid())
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
   code          String   @unique
   description   String?
   discountType  String   @default("PERCENTAGE") // PERCENTAGE | FIXED
@@ -168,6 +162,5 @@ model Coupon {
 
   orders Order[]
 
-  @@index([code])
   @@index([isActive])
 }
