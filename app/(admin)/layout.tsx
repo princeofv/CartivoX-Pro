@@ -3,13 +3,26 @@ import { getCurrentUser } from "@/lib/auth";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminHeader } from "./admin-header";
 
+// Force dynamic rendering and disable caching
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") redirect("/");
+  
+  if (!user) {
+    console.log("[Admin Layout] No user found, redirecting to login");
+    redirect("/login?redirect=/admin");
+  }
+  
+  if (user.role !== "ADMIN") {
+    console.log("[Admin Layout] User is not admin, redirecting to home");
+    redirect("/");
+  }
 
   return (
     <div className="relative min-h-screen bg-background">

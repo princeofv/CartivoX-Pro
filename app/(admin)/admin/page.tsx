@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   title: "Admin Dashboard",
 };
 
+// Force dynamic rendering and disable caching
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 async function getDashboardStats() {
   const [totalOrders, totalProducts, totalUsers, revenueResult, recentOrders] =
     await Promise.all([

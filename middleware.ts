@@ -6,6 +6,8 @@ const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "fallback-secret-change-in-production"
 );
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const protectedRoutes = ["/account", "/checkout"];
 const adminRoutes = ["/admin"];
 const authRoutes = ["/login", "/register"];
@@ -17,15 +19,24 @@ export async function middleware(request: NextRequest) {
   let user: { userId: string; email: string; role: string } | null = null;
   let shouldClearCookie = false;
 
+  // Debug logging for development
+  if (isDevelopment) {
+    console.log("[Middleware] Path:", pathname);
+    console.log("[Middleware] Token exists:", !!token);
+  }
+
   if (token) {
     try {
       const { payload } = await jwtVerify(token, JWT_SECRET);
       user = payload as unknown as { userId: string; email: string; role: string };
+      if (isDevelopment) {
+        console.log("[Middleware] User authenticated:", user?.email, "Role:", user?.role);
+      }
     } catch (error) {
       // Token invalid or expired - clear it
       user = null;
       shouldClearCookie = true;
-      console.error("JWT verification failed:", error);
+      console.error("[Middleware] JWT verification failed:", error);
     }
   }
 
