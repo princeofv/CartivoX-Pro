@@ -14,14 +14,18 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("cartivox-session")?.value;
 
-  let user: { userId: string; role: string } | null = null;
+  let user: { userId: string; email: string; role: string } | null = null;
+  let shouldClearCookie = false;
 
   if (token) {
     try {
       const { payload } = await jwtVerify(token, JWT_SECRET);
-      user = payload as unknown as { userId: string; role: string };
-    } catch {
+      user = payload as unknown as { userId: string; email: string; role: string };
+    } catch (error) {
+      // Token invalid or expired - clear it
       user = null;
+      shouldClearCookie = true;
+      console.error("JWT verification failed:", error);
     }
   }
 
@@ -34,13 +38,21 @@ export async function middleware(request: NextRequest) {
   if (protectedRoutes.some((route) => pathname.startsWith(route)) && !user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    if (shouldClearCookie) {
+      response.cookies.delete("cartivox-session");
+    }
+    return response;
   }
 
   // Protect admin routes
   if (adminRoutes.some((route) => pathname.startsWith(route))) {
     if (!user) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      const response = NextResponse.redirect(new URL("/login", request.url));
+      if (shouldClearCookie) {
+        response.cookies.delete("cartivox-session");
+      }
+      return response;
     }
     if (user.role !== "ADMIN") {
       return NextResponse.redirect(new URL("/", request.url));
