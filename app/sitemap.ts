@@ -38,18 +38,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Product pages
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    select: { slug: true, updatedAt: true },
-  });
+  // Product pages - with fallback if DB is not available during build
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true },
+      select: { slug: true, updatedAt: true },
+    });
 
-  const productPages: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${BASE_URL}/products/${product.slug}`,
-    lastModified: product.updatedAt,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
+    const productPages: MetadataRoute.Sitemap = products.map((product) => ({
+      url: `${BASE_URL}/products/${product.slug}`,
+      lastModified: product.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    }));
 
-  return [...staticPages, ...productPages];
+    return [...staticPages, ...productPages];
+  } catch (error) {
+    console.warn("Unable to fetch products for sitemap, using static pages only");
+    return staticPages;
+  }
 }
